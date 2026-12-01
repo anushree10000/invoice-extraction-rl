@@ -28,7 +28,8 @@ def main() -> None:
     out = start_run(a.out, vars(a))
 
     cuda = torch.cuda.is_available()
-    bf16 = cuda and torch.cuda.is_bf16_supported()
+    bf16 = cuda and torch.cuda.get_device_capability()[0] >= 8  # T4 has no native bf16
+    dtype = torch.bfloat16 if bf16 else torch.float32
     args = SFTConfig(
         output_dir=str(out),
         num_train_epochs=a.epochs,
@@ -46,6 +47,7 @@ def main() -> None:
         bf16=bf16,
         fp16=cuda and not bf16,
         seed=a.seed,
+        model_init_kwargs={"dtype": dtype},
         report_to="none",
     )
     lora = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, lora_dropout=0.05, task_type="CAUSAL_LM",
