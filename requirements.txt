@@ -1,0 +1,7 @@
+# Tested versions. On Colab, keep Colab's own torch.
+transformers==5.24.1
+trl==1.19.0
+peft==0.22.0
+datasets
+accelerate
+pytest
